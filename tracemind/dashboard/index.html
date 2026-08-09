@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceMind</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2230;
+    --line: #26303d;
+    --text: #e6edf3;
+    --muted: #8b98a5;
+    --accent: #4c8dff;
+    --ok: #3fb950;
+    --warn: #d29922;
+    --bad: #f85149;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    display: flex; align-items: center; gap: 16px; padding: 14px 20px;
+    border-bottom: 1px solid var(--line); background: var(--panel);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .logo { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .logo span { color: var(--accent); }
+  .tagline { color: var(--muted); font-size: 12px; }
+  nav { margin-left: auto; display: flex; gap: 4px; }
+  nav button {
+    background: none; border: 1px solid transparent; color: var(--muted);
+    padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;
+  }
+  nav button:hover { color: var(--text); background: var(--panel-2); }
+  nav button.active { color: var(--text); background: var(--panel-2); border-color: var(--line); }
+  main { padding: 20px; max-width: 1400px; margin: 0 auto; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .card .value { font-size: 24px; font-weight: 600; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 20px; }
+  .panel h2 { margin: 0; padding: 12px 16px; font-size: 13px; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .panel .body { padding: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; padding: 8px 16px;
+    border-bottom: 1px solid var(--line); font-size: 12px; }
+  td { padding: 8px 16px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tbody tr:hover { background: var(--panel-2); cursor: pointer; }
+  tbody tr:last-child td { border-bottom: none; }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .pill.ok { background: rgba(63,185,80,0.15); color: var(--ok); }
+  .pill.error { background: rgba(248,81,73,0.15); color: var(--bad); }
+  .pill.warn { background: rgba(210,153,34,0.15); color: var(--warn); }
+  .muted { color: var(--muted); }
+  .bar { height: 6px; background: var(--panel-2); border-radius: 3px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--accent); }
+  .hyp { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; background: var(--panel-2); }
+  .hyp .top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .hyp .dim { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+  .hyp .stats { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .hyp .note { color: var(--warn); font-size: 12px; margin-top: 8px; }
+  .waterfall { font-family: var(--mono); font-size: 12px; }
+  .wf-row { display: grid; grid-template-columns: 320px 1fr 90px; gap: 12px; align-items: center; padding: 3px 0; }
+  .wf-track { position: relative; height: 16px; background: var(--panel-2); border-radius: 3px; }
+  .wf-span { position: absolute; height: 100%; border-radius: 3px; background: var(--accent); }
+  .wf-span.error { background: var(--bad); }
+  .wf-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .spark { display: flex; align-items: flex-end; gap: 2px; height: 60px; }
+  .spark > i { flex: 1; background: var(--accent); border-radius: 2px 2px 0 0; min-height: 2px; }
+  .spark > i.bad { background: var(--bad); }
+  .row { display: flex; gap: 20px; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 320px; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  select, input, button.action {
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+    padding: 6px 10px; border-radius: 6px; font-size: 13px;
+  }
+  button.action { cursor: pointer; }
+  button.action:hover { border-color: var(--accent); }
+  .empty { color: var(--muted); text-align: center; padding: 40px 20px; }
+  code { font-family: var(--mono); background: var(--panel-2); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  .back { color: var(--accent); cursor: pointer; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">Trace<span>Mind</span></div>
+    <div class="tagline">root-cause engine for LLM &amp; agent systems</div>
+  </div>
+  <nav>
+    <button data-view="overview" class="active">Overview</button>
+    <button data-view="traces">Traces</button>
+    <button data-view="rootcause">Root cause</button>
+    <button data-view="cost">Cost</button>
+    <button data-view="drift">Drift</button>
+    <button data-view="search">Search</button>
+    <button data-view="clusters">Clusters</button>
+    <button data-view="sessions">Sessions</button>
+    <button data-view="alerts">Alerts</button>
+    <button data-view="runs">Eval runs</button>
+  </nav>
+</header>
+
+<main>
+  <section id="overview" class="view active">
+    <div class="cards" id="stat-cards"></div>
+    <div class="panel">
+      <h2>Traffic (hourly)</h2>
+      <div class="body"><div class="spark" id="spark"></div>
+        <div class="muted" style="margin-top:8px;font-size:12px" id="spark-legend"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Recent failures</h2>
+      <div id="recent-failures"></div>
+    </div>
+  </section>
+
+  <section id="traces" class="view">
+    <div class="panel">
+      <h2>Traces</h2>
+      <div class="body controls">
+        <select id="filter-status">
+          <option value="">all statuses</option>
+          <option value="error">errors only</option>
+          <option value="ok">successful only</option>
+        </select>
+        <input id="filter-min-duration" type="number" placeholder="min duration (ms)" style="width:180px">
+        <button class="action" id="apply-filters">Apply</button>
+      </div>
+      <div id="trace-table"></div>
+    </div>
+    <div class="panel" id="trace-detail" style="display:none">
+      <h2>Trace detail</h2>
+      <div class="body" id="trace-detail-body"></div>
+    </div>
+  </section>
+
+  <section id="rootcause" class="view">
+    <div class="panel">
+      <h2>Root-cause analysis</h2>
+      <div class="body controls">
+        <select id="rc-outcome">
+          <option value="error">failures</option>
+          <option value="slow">slow traces</option>
+          <option value="expensive">expensive traces</option>
+        </select>
+        <button class="action" id="rc-run">Analyze</button>
+        <span class="muted" id="rc-summary"></span>
+      </div>
+    </div>
+    <div id="rc-results"></div>
+    <div class="panel" id="rc-blame-panel" style="display:none">
+      <h2>Which span broke first</h2>
+      <div id="rc-blame"></div>
+    </div>
+  </section>
+
+  <section id="cost" class="view">
+    <div class="panel"><h2>Spend by model</h2><div id="cost-models"></div></div>
+    <div class="panel"><h2>Most expensive traces</h2><div id="cost-traces"></div></div>
+  </section>
+
+  <section id="drift" class="view">
+    <div class="panel">
+      <h2>Compare releases</h2>
+      <div class="body controls">
+        <select id="drift-baseline"></select>
+        <span class="muted">vs</span>
+        <select id="drift-candidate"></select>
+        <button class="action" id="drift-run">Compare</button>
+      </div>
+    </div>
+    <div class="panel"><h2>Metric comparison</h2><div id="drift-results"></div></div>
+  </section>
+
+  <section id="search" class="view">
+    <div class="panel">
+      <h2>Search traces</h2>
+      <div class="body controls">
+        <input id="tql-input" placeholder="error:true cost&gt;0.01 model:gpt-4o order:cost limit:20"
+               style="flex:1;min-width:320px" value="error:true order:cost limit:20">
+        <button class="action" id="tql-run">Search</button>
+      </div>
+      <div class="body muted" id="tql-explanation" style="padding-top:0"></div>
+    </div>
+    <div class="panel">
+      <h2>Results</h2>
+      <div id="tql-results"></div>
+    </div>
+    <div class="panel">
+      <h2>Query reference</h2>
+      <div class="body muted" style="font-size:12px;line-height:1.7">
+        <span class="mono">error:true</span> &middot;
+        <span class="mono">model:gpt-4o</span> &middot;
+        <span class="mono">tool:search_docs</span> &middot;
+        <span class="mono">cost&gt;$0.01</span> &middot;
+        <span class="mono">duration&gt;1.5s</span> &middot;
+        <span class="mono">tokens&gt;12k</span> &middot;
+        <span class="mono">release:2.0.0</span> &middot;
+        <span class="mono">session:abc</span> &middot;
+        <span class="mono">dim:retrieval.top_k=15</span> &middot;
+        <span class="mono">last:24h</span> &middot;
+        <span class="mono">order:cost</span> &middot;
+        <span class="mono">limit:50</span><br>
+        Bare words are full-text matched. Conditions are ANDed. A misspelled
+        field is an error with a suggestion, never a silently empty result.
+      </div>
+    </div>
+  </section>
+
+  <section id="clusters" class="view">
+    <div class="panel">
+      <h2>Failure clusters</h2>
+      <div class="body controls">
+        <select id="cluster-hours">
+          <option value="24">last 24 hours</option>
+          <option value="168">last 7 days</option>
+          <option value="">all time</option>
+        </select>
+        <button class="action" id="cluster-run">Refresh</button>
+        <span class="muted" id="cluster-summary"></span>
+      </div>
+    </div>
+    <div class="panel"><h2>Distinct problems</h2><div id="cluster-table"></div></div>
+  </section>
+
+  <section id="sessions" class="view">
+    <div class="cards" id="session-cards"></div>
+    <div class="panel"><h2>Sessions worth reading</h2><div id="session-table"></div></div>
+    <div class="panel" id="session-warnings-panel" style="display:none">
+      <h2>What this view cannot see</h2>
+      <div class="body muted" id="session-warnings"></div>
+    </div>
+  </section>
+
+  <section id="alerts" class="view">
+    <div class="panel">
+      <h2>Alert rules</h2>
+      <div class="body muted" style="padding-bottom:0">
+        Every rule is evaluated against a baseline window, not a static
+        threshold, and reports why it stayed quiet as well as why it fired.
+      </div>
+      <div id="alert-table"></div>
+    </div>
+    <div class="panel" id="alert-detail-panel" style="display:none">
+      <h2>Why this fired</h2>
+      <div class="body" id="alert-detail"></div>
+    </div>
+  </section>
+
+  <section id="runs" class="view">
+    <div class="panel"><h2>Eval runs</h2><div id="runs-table"></div></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var state = { traces: [], releases: [] };
+
+  function api(path) {
+    return fetch(path, { headers: { "Accept": "application/json" } })
+      .then(function (response) {
+        if (!response.ok) { throw new Error(path + " -> " + response.status); }
+        return response.json();
+      });
+  }
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (key) {
+      if (key === "class") { node.className = attrs[key]; }
+      else if (key === "text") { node.textContent = attrs[key]; }
+      else if (key === "html") { node.innerHTML = attrs[key]; }
+      else if (key.slice(0, 2) === "on") { node.addEventListener(key.slice(2), attrs[key]); }
+      else { node.setAttribute(key, attrs[key]); }
+    });
+    (children || []).forEach(function (child) { if (child) { node.appendChild(child); } });
+    return node;
+  }
+
+  function empty(message) { return el("div", { class: "empty", text: message }); }
+
+  function money(value) { return "$" + (Number(value) || 0).toFixed(4); }
+  function ms(value) { return Math.round(Number(value) || 0).toLocaleString() + " ms"; }
+  function pct(value) { return ((Number(value) || 0) * 100).toFixed(1) + "%"; }
+  function short(id) { return String(id || "").slice(0, 12); }
+  function when(seconds) {
+    if (!seconds) { return ""; }
+    return new Date(seconds * 1000).toLocaleString();
+  }
+
+  function table(columns, rows, onRowClick) {
+    if (!rows.length) { return empty("No data yet."); }
+    var head = el("tr", {}, columns.map(function (column) {
+      return el("th", { text: column.label });
+    }));
+    var body = rows.map(function (row) {
+      var tr = el("tr", {}, columns.map(function (column) {
+        var cell = column.render(row);
+        return cell instanceof Node ? el("td", {}, [cell]) : el("td", { html: String(cell) });
+      }));
+      if (onRowClick) { tr.addEventListener("click", function () { onRowClick(row); }); }
+      return tr;
+    });
+    return el("table", {}, [el("thead", {}, [head]), el("tbody", {}, body)]);
+  }
+
+  function statusPill(status) {
+    return '<span class="pill ' + (status === "error" ? "error" : "ok") + '">' + status + "</span>";
+  }
+
+  function replace(id, node) {
+    var host = document.getElementById(id);
+    host.innerHTML = "";
+    host.appendChild(node);
+  }
+
+  // ---- overview ----------------------------------------------------------
+  function loadOverview() {
+    api("/api/stats").then(function (stats) {
+      var cards = [
+        { label: "Traces", value: (stats.traces || 0).toLocaleString() },
+        { label: "Error rate", value: pct(stats.error_rate) },
+        { label: "p50 latency", value: ms(stats.p50_duration_ms) },
+        { label: "p95 latency", value: ms(stats.p95_duration_ms) },
+        { label: "Total spend", value: money(stats.cost_usd) },
+        { label: "LLM calls", value: (stats.llm_calls || 0).toLocaleString() }
+      ];
+      replace("stat-cards", el("div", { class: "cards" }, cards.map(function (card) {
+        return el("div", { class: "card" }, [
+          el("div", { class: "label", text: card.label }),
+          el("div", { class: "value", text: card.value })
+        ]);
+      })));
+    }).catch(function () {});
+
+    api("/api/timeseries?bucket=3600").then(function (payload) {
+      var series = payload.series || [];
+      var max = series.reduce(function (acc, item) { return Math.max(acc, item.traces || 0); }, 1);
+      replace("spark", el("div", { class: "spark" }, series.map(function (item) {
+        var bar = el("i", { title: when(item.bucket) + ": " + item.traces + " traces, " + pct(item.error_rate) + " errors" });
+        bar.style.height = Math.max(2, Math.round((item.traces / max) * 60)) + "px";
+        if ((item.error_rate || 0) > 0.1) { bar.className = "bad"; }
+        return bar;
+      })));
+      if (series.length) {
+        document.getElementById("spark-legend").textContent =
+          when(series[0].bucket) + "  →  " + when(series[series.length - 1].bucket) +
+          "   (red bars = error rate above 10%)";
+      }
+    }).catch(function () {});
+
+    api("/api/traces?status=error&limit=8").then(function (payload) {
+      replace("recent-failures", table([
+        { label: "Trace", render: function (row) { return '<span class="mono">' + short(row.trace_id) + "</span>"; } },
+        { label: "Root span", render: function (row) { return row.root_name || ""; } },
+        { label: "Release", render: function (row) { return '<span class="mono">' + (row.release || "") + "</span>"; } },
+        { label: "Duration", render: function (row) { return ms(row.duration_ms); } },
+        { label: "When", render: function (row) { return '<span class="muted">' + when(row.start_time) + "</span>"; } }
+      ], payload.traces || [], openTrace));
+    }).catch(function () {});
+  }
+
+  // ---- traces ------------------------------------------------------------
+  function loadTraces() {
+    var status = document.getElementById("filter-status").value;
+    var minDuration = document.getElementById("filter-min-duration").value;
+    var query = "/api/traces?limit=50";
+    if (status) { query += "&status=" + encodeURIComponent(status); }
+    if (minDuration) { query += "&min_duration_ms=" + encodeURIComponent(minDuration); }
+    api(query).then(function (payload) {
+      state.traces = payload.traces || [];
+      replace("trace-table", table([
+        { label: "Trace", render: function (row) { return '<span class="mono">' + short(row.trace_id) + "</span>"; } },
+        { label: "Root span", render: function (row) { return row.root_name || ""; } },
+        { label: "Status", render: function (row) { return statusPill(row.status); } },
+        { label: "Duration", render: function (row) { return ms(row.duration_ms); } },
+        { label: "Spans", render: function (row) { return row.span_count; } },
+        { label: "Tokens", render: function (row) { return (row.input_tokens + row.output_tokens).toLocaleString(); } },
+        { label: "Cost", render: function (row) { return money(row.cost_usd); } },
+        { label: "Release", render: function (row) { return '<span class="mono muted">' + (row.release || "") + "</span>"; } }
+      ], state.traces, openTrace));
+    }).catch(function (error) { replace("trace-table", empty(String(error))); });
+  }
+
+  function openTrace(row) {
+    switchView("traces");
+    var panel = document.getElementById("trace-detail");
+    panel.style.display = "block";
+    replace("trace-detail-body", empty("Loading " + short(row.trace_id) + "…"));
+    Promise.all([
+      api("/api/traces/" + row.trace_id),
+      api("/api/latency/" + row.trace_id)
+    ]).then(function (results) {
+      var detail = results[0];
+      var latency = results[1];
+      var spans = detail.spans || [];
+      var start = spans.reduce(function (acc, span) { return Math.min(acc, span.start_time); }, Infinity);
+      var end = spans.reduce(function (acc, span) { return Math.max(acc, span.end_time || span.start_time); }, 0);
+      var total = Math.max(0.001, end - start);
+
+      var waterfall = el("div", { class: "waterfall" }, spans.map(function (span) {
+        var offset = ((span.start_time - start) / total) * 100;
+        var width = Math.max(0.5, (((span.end_time || span.start_time) - span.start_time) / total) * 100);
+        var bar = el("div", { class: "wf-span" + (span.status === "error" ? " error" : "") });
+        bar.style.left = offset + "%";
+        bar.style.width = width + "%";
+        return el("div", { class: "wf-row" }, [
+          el("div", { class: "wf-name", title: span.name, text: span.kind + "  " + span.name }),
+          el("div", { class: "wf-track" }, [bar]),
+          el("div", { class: "muted", text: Math.round(span.duration_ms) + " ms" })
+        ]);
+      }));
+
+      var selfTime = (latency.self_time || []).slice(0, 6);
+      var maxSelf = selfTime.reduce(function (acc, item) { return Math.max(acc, item.self_ms); }, 1);
+      var blame = el("div", {}, selfTime.map(function (item) {
+        var bar = el("i", {});
+        bar.style.width = ((item.self_ms / maxSelf) * 100) + "%";
+        return el("div", { style: "margin-bottom:8px" }, [
+          el("div", { class: "mono", style: "display:flex;justify-content:space-between" }, [
+            el("span", { text: item.name }),
+            el("span", { class: "muted", text: Math.round(item.self_ms) + " ms self" })
+          ]),
+          el("div", { class: "bar" }, [bar])
+        ]);
+      }));
+
+      replace("trace-detail-body", el("div", {}, [
+        el("div", { class: "back", text: "← close", onclick: function () { panel.style.display = "none"; } }),
+        el("h3", { class: "mono", text: row.trace_id }),
+        el("div", { class: "row" }, [
+          el("div", {}, [el("h4", { text: "Waterfall" }), waterfall]),
+          el("div", {}, [
+            el("h4", { text: "Self time (who actually spent the time)" }),
+            blame
+          ])
+        ])
+      ]));
+    }).catch(function (error) { replace("trace-detail-body", empty(String(error))); });
+  }
+
+  // ---- root cause --------------------------------------------------------
+  function loadRootCause() {
+    var outcome = document.getElementById("rc-outcome").value;
+    replace("rc-results", empty("Analyzing…"));
+    api("/api/rootcause?outcome=" + encodeURIComponent(outcome)).then(function (report) {
+      document.getElementById("rc-summary").textContent =
+        report.affected + " of " + report.total + " traces affected (" +
+        pct(report.baseline_rate) + " base rate), " + report.tested_dimensions + " dimensions tested";
+
+      var blocks = [];
+      (report.warnings || []).forEach(function (warning) {
+        blocks.push(el("div", { class: "panel" }, [
+          el("div", { class: "body" }, [el("span", { class: "pill warn", text: "caveat" }),
+            el("span", { text: "  " + warning })])
+        ]));
+      });
+
+      var hypotheses = report.hypotheses || [];
+      if (!hypotheses.length) {
+        blocks.push(el("div", { class: "panel" }, [el("div", { class: "body" }, [
+          empty("No dimension explains this outcome better than chance. That is a real answer: the failures are spread evenly, so look at the span breakdown instead.")
+        ])]));
+      }
+      hypotheses.forEach(function (hypothesis, index) {
+        var bar = el("i", {});
+        bar.style.width = Math.round(hypothesis.coverage * 100) + "%";
+        blocks.push(el("div", { class: "hyp" }, [
+          el("div", { class: "top" }, [
+            el("span", { class: "muted", text: "#" + (index + 1) }),
+            el("span", { class: "dim", text: hypothesis.dimension + " = " + hypothesis.value }),
+            el("span", {
+              class: "pill " + (hypothesis.q_significant ? "error" : "warn"),
+              text: hypothesis.q_significant ? "significant" : "not significant"
+            })
+          ]),
+          el("div", { class: "stats", text:
+            pct(hypothesis.outcome_rate) + " vs " + pct(hypothesis.baseline_rate) + " baseline · " +
+            hypothesis.lift.toFixed(2) + "× lift · covers " + pct(hypothesis.coverage) +
+            " of affected traces · n=" + hypothesis.support + " · p=" + Number(hypothesis.p_value).toExponential(2) +
+            " · 95% CI [" + pct(hypothesis.ci_low) + ", " + pct(hypothesis.ci_high) + "]" }),
+          el("div", { class: "bar", style: "margin-top:8px" }, [bar]),
+          hypothesis.confounded_with && hypothesis.confounded_with.length
+            ? el("div", { class: "note", text: "Confounded with " + hypothesis.confounded_with.join(", ") +
+                " — these shipped together, so this data cannot separate them." })
+            : null,
+          hypothesis.note ? el("div", { class: "note", text: hypothesis.note }) : null
+        ]));
+      });
+      replace("rc-results", el("div", {}, blocks));
+
+      var blame = report.span_blame || [];
+      document.getElementById("rc-blame-panel").style.display = blame.length ? "block" : "none";
+      if (blame.length) {
+        replace("rc-blame", table([
+          { label: "Span", render: function (row) { return '<span class="mono">' + row.span + "</span>"; } },
+          { label: "Kind", render: function (row) { return row.kind || ""; } },
+          { label: "First failures", render: function (row) { return row.count; } },
+          { label: "Share of failures", render: function (row) { return pct(row.share); } },
+          { label: "Error classes", render: function (row) {
+              return '<span class="mono muted">' + Object.keys(row.error_classes || {}).join(", ") + "</span>"; } }
+        ], blame));
+      }
+    }).catch(function (error) { replace("rc-results", empty(String(error))); });
+  }
+
+  // ---- cost --------------------------------------------------------------
+  function loadCost() {
+    api("/api/cost").then(function (payload) {
+      var models = Object.keys(payload.per_model || {}).map(function (name) {
+        var entry = payload.per_model[name];
+        entry.model = name;
+        return entry;
+      }).sort(function (a, b) { return b.cost_usd - a.cost_usd; });
+
+      replace("cost-models", table([
+        { label: "Model", render: function (row) { return '<span class="mono">' + row.model + "</span>"; } },
+        { label: "Calls", render: function (row) { return row.calls.toLocaleString(); } },
+        { label: "Input tokens", render: function (row) { return (row.input_tokens || 0).toLocaleString(); } },
+        { label: "Output tokens", render: function (row) { return (row.output_tokens || 0).toLocaleString(); } },
+        { label: "Spend", render: function (row) { return money(row.cost_usd); } }
+      ], models));
+
+      replace("cost-traces", table([
+        { label: "Trace", render: function (row) { return '<span class="mono">' + short(row.trace_id) + "</span>"; } },
+        { label: "Root span", render: function (row) { return row.root_name || ""; } },
+        { label: "LLM calls", render: function (row) { return row.llm_calls; } },
+        { label: "Cost", render: function (row) { return money(row.cost_usd); } }
+      ], payload.top_traces || [], function (row) { openTrace(row); }));
+    }).catch(function (error) { replace("cost-models", empty(String(error))); });
+  }
+
+  // ---- drift -------------------------------------------------------------
+  function loadDriftOptions() {
+    api("/api/traces?limit=500").then(function (payload) {
+      var releases = {};
+      (payload.traces || []).forEach(function (trace) {
+        if (trace.release) { releases[trace.release] = true; }
+      });
+      state.releases = Object.keys(releases).sort();
+      ["drift-baseline", "drift-candidate"].forEach(function (id, index) {
+        var select = document.getElementById(id);
+        select.innerHTML = "";
+        state.releases.forEach(function (release) {
+          select.appendChild(el("option", { value: release, text: release }));
+        });
+        if (state.releases.length > 1) {
+          select.selectedIndex = index === 0 ? 0 : state.releases.length - 1;
+        }
+      });
+    }).catch(function () {});
+  }
+
+  function loadDrift() {
+    var baseline = document.getElementById("drift-baseline").value;
+    var candidate = document.getElementById("drift-candidate").value;
+    if (!baseline || !candidate) {
+      replace("drift-results", empty("Need at least two releases in the database."));
+      return;
+    }
+    replace("drift-results", empty("Comparing…"));
+    api("/api/drift?baseline=" + encodeURIComponent(baseline) + "&candidate=" + encodeURIComponent(candidate))
+      .then(function (report) {
+        replace("drift-results", table([
+          { label: "Metric", render: function (row) { return '<span class="mono">' + row.metric + "</span>"; } },
+          { label: baseline, render: function (row) { return Number(row.baseline).toFixed(4); } },
+          { label: candidate, render: function (row) { return Number(row.candidate).toFixed(4); } },
+          { label: "Change", render: function (row) {
+              var sign = row.relative_delta >= 0 ? "+" : "";
+              return sign + (row.relative_delta * 100).toFixed(1) + "%"; } },
+          { label: "p", render: function (row) { return Number(row.p_value).toExponential(1); } },
+          { label: "Verdict", render: function (row) {
+              if (row.regression) { return '<span class="pill error">regression</span>'; }
+              if (row.improvement) { return '<span class="pill ok">improvement</span>'; }
+              return '<span class="pill warn">no change</span>'; } },
+          { label: "Note", render: function (row) { return '<span class="muted">' + (row.note || "") + "</span>"; } }
+        ], report.comparisons || []));
+      }).catch(function (error) { replace("drift-results", empty(String(error))); });
+  }
+
+  // ---- runs --------------------------------------------------------------
+  function loadRuns() {
+    api("/api/runs").then(function (payload) {
+      replace("runs-table", table([
+        { label: "Run", render: function (row) { return '<span class="mono">' + row.run_id + "</span>"; } },
+        { label: "Suite", render: function (row) { return row.suite || ""; } },
+        { label: "Cases", render: function (row) { return row.case_count; } },
+        { label: "Pass rate", render: function (row) { return pct(row.pass_rate); } },
+        { label: "Mean score", render: function (row) { return Number(row.mean_score || 0).toFixed(3); } },
+        { label: "Commit", render: function (row) { return '<span class="mono muted">' + String(row.git_sha || "").slice(0, 8) + "</span>"; } },
+        { label: "When", render: function (row) { return '<span class="muted">' + when(row.created_at) + "</span>"; } }
+      ], payload.runs || []));
+    }).catch(function (error) { replace("runs-table", empty(String(error))); });
+  }
+
+  // ---- search (TQL) ------------------------------------------------------
+  function loadSearch() {
+    var text = document.getElementById("tql-input").value;
+    var explanation = document.getElementById("tql-explanation");
+    // Deliberately not the shared api() helper: a rejected query returns a 400
+    // with a human explanation, and throwing away that body to show
+    // "/api/search -> 400" would waste the whole point of the error messages.
+    fetch("/api/search?q=" + encodeURIComponent(text))
+      .then(function (response) {
+        return response.json().then(function (payload) {
+          return { ok: response.ok, payload: payload };
+        });
+      })
+      .then(function (result) {
+        if (!result.ok) {
+          explanation.textContent = result.payload.error || "invalid query";
+          explanation.style.color = "var(--bad)";
+          replace("tql-results", empty("Fix the query above to see results."));
+          return;
+        }
+        explanation.style.color = "";
+        explanation.textContent =
+          result.payload.matched + " trace(s) match: " + result.payload.explanation;
+        renderTraceRows("tql-results", result.payload.traces || []);
+      })
+      .catch(function (error) { replace("tql-results", empty(String(error))); });
+  }
+
+  function renderTraceRows(hostId, rows) {
+    replace(hostId, table([
+      { label: "Trace", render: function (row) { return '<span class="mono">' + short(row.trace_id) + "</span>"; } },
+      { label: "Root", render: function (row) { return row.root_name || ""; } },
+      { label: "Status", render: function (row) { return statusPill(row.status); } },
+      { label: "Duration", render: function (row) { return ms(row.duration_ms); } },
+      { label: "Cost", render: function (row) { return money(row.cost_usd); } },
+      { label: "Models", render: function (row) { return (row.models || []).join(", "); } },
+      { label: "When", render: function (row) { return '<span class="muted">' + when(row.start_time) + "</span>"; } }
+    ], rows, openTrace));
+  }
+
+  // ---- clusters ----------------------------------------------------------
+  function loadClusters() {
+    var hours = document.getElementById("cluster-hours").value;
+    var path = "/api/clusters" + (hours ? "?hours=" + hours : "");
+    api(path).then(function (report) {
+      document.getElementById("cluster-summary").textContent = report.summary || "";
+      replace("cluster-table", table([
+        {
+          label: "Problem",
+          render: function (row) {
+            var badge = row.is_new ? '<span class="pill error">NEW</span> ' : "";
+            if (!row.is_new && row.trend === "growing") {
+              badge = '<span class="pill warn">GROWING</span> ';
+            }
+            return badge + "<strong>" + escapeHtml(row.label) + "</strong>";
+          }
+        },
+        { label: "Count", render: function (row) { return row.count; } },
+        { label: "Share", render: function (row) { return pct(row.share); } },
+        { label: "Cost", render: function (row) { return money(row.cost_usd); } },
+        { label: "Trend", render: function (row) { return '<span class="muted">' + (row.trend_detail || row.trend || "") + "</span>"; } },
+        { label: "Models", render: function (row) { return (row.models || []).join(", "); } },
+        { label: "Last seen", render: function (row) { return '<span class="muted">' + when(row.last_seen) + "</span>"; } }
+      ], report.clusters || [], function (row) {
+        if (row.example_trace_id) { openTrace({ trace_id: row.example_trace_id }); }
+      }));
+    }).catch(function (error) { replace("cluster-table", empty(String(error))); });
+  }
+
+  function escapeHtml(text) {
+    return String(text == null ? "" : text)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // ---- sessions ----------------------------------------------------------
+  function loadSessions() {
+    api("/api/sessions").then(function (report) {
+      // An unmeasurable rate renders as "unknown", never as zero. Zero would
+      // read as "nobody is struggling", which is a different claim entirely.
+      var rephrase = report.rephrase_rate === null || report.rephrase_rate === undefined
+        ? "unknown"
+        : pct(report.rephrase_rate);
+      var cards = [
+        ["Sessions", String(report.sessions || 0)],
+        ["Mean turns", (Number(report.mean_turns) || 0).toFixed(1)],
+        ["Struggle rate", pct(report.struggle_rate)],
+        ["Abandon rate", pct(report.abandon_rate)],
+        ["Rephrase rate", rephrase],
+        ["Cost / session", money(report.cost_per_session)]
+      ];
+      replace("session-cards", el("div", { class: "cards" }, cards.map(function (pair) {
+        return el("div", { class: "card" }, [
+          el("div", { class: "label", text: pair[0] }),
+          el("div", { class: "value", text: pair[1] })
+        ]);
+      })));
+
+      replace("session-table", table([
+        { label: "Session", render: function (row) { return '<span class="mono">' + short(row.session_id) + "</span>"; } },
+        { label: "Turns", render: function (row) { return row.turns; } },
+        { label: "Errors", render: function (row) { return row.errors; } },
+        { label: "Cost", render: function (row) { return money(row.cost_usd); } },
+        { label: "Ended in error", render: function (row) { return row.ended_in_error ? statusPill("error") : ""; } },
+        { label: "Signals", render: function (row) { return '<span class="muted">' + escapeHtml((row.signals || []).join("; ")) + "</span>"; } }
+      ], report.worst || []));
+
+      var warnings = report.warnings || [];
+      document.getElementById("session-warnings-panel").style.display =
+        warnings.length ? "" : "none";
+      document.getElementById("session-warnings").innerHTML =
+        warnings.map(function (line) { return "&bull; " + escapeHtml(line); }).join("<br>");
+    }).catch(function (error) { replace("session-table", empty(String(error))); });
+  }
+
+  // ---- alerts ------------------------------------------------------------
+  function loadAlerts() {
+    api("/api/alerts").then(function (payload) {
+      replace("alert-table", table([
+        {
+          label: "Rule",
+          render: function (row) {
+            var pill = row.triggered
+              ? '<span class="pill ' + (row.severity === "critical" ? "error" : "warn") + '">' + row.severity + "</span> "
+              : '<span class="pill ok">ok</span> ';
+            return pill + escapeHtml(row.rule);
+          }
+        },
+        { label: "Metric", render: function (row) { return '<span class="mono">' + row.metric + "</span>"; } },
+        { label: "Value", render: function (row) { return row.value === null ? "-" : Number(row.value).toFixed(4); } },
+        { label: "Baseline", render: function (row) { return row.baseline === null || row.baseline === undefined ? "-" : Number(row.baseline).toFixed(4); } },
+        { label: "Samples", render: function (row) { return row.samples; } },
+        { label: "Explanation", render: function (row) { return '<span class="muted">' + escapeHtml(row.message) + "</span>"; } }
+      ], payload.alerts || [], showAlert));
+    }).catch(function (error) { replace("alert-table", empty(String(error))); });
+  }
+
+  function showAlert(row) {
+    var panel = document.getElementById("alert-detail-panel");
+    var lines = ["<strong>" + escapeHtml(row.rule) + "</strong><br>" + escapeHtml(row.message)];
+    if ((row.hypotheses || []).length) {
+      lines.push("<br><strong>Most likely cause</strong>");
+      lines.push((row.hypotheses || []).map(function (item) {
+        return "&bull; <span class=\"mono\">" + escapeHtml(item.dimension) + "=" +
+          escapeHtml(item.value) + "</span> " + pct(item.outcome_rate) +
+          " vs " + pct(item.baseline_rate) + " baseline";
+      }).join("<br>"));
+    }
+    if ((row.clusters || []).length) {
+      lines.push("<br><strong>New failure modes</strong>");
+      lines.push((row.clusters || []).map(function (item) {
+        return "&bull; " + escapeHtml(item.label) + " (" + item.count + ")";
+      }).join("<br>"));
+    }
+    panel.style.display = "";
+    document.getElementById("alert-detail").innerHTML = lines.join("<br>");
+  }
+
+  // ---- navigation --------------------------------------------------------
+  var loaders = {
+    overview: loadOverview,
+    traces: loadTraces,
+    rootcause: loadRootCause,
+    cost: loadCost,
+    drift: function () { loadDriftOptions(); },
+    search: loadSearch,
+    clusters: loadClusters,
+    sessions: loadSessions,
+    alerts: loadAlerts,
+    runs: loadRuns
+  };
+
+  function switchView(name) {
+    Array.prototype.forEach.call(document.querySelectorAll(".view"), function (view) {
+      view.classList.toggle("active", view.id === name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("nav button"), function (button) {
+      button.classList.toggle("active", button.dataset.view === name);
+    });
+    if (loaders[name]) { loaders[name](); }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("nav button"), function (button) {
+    button.addEventListener("click", function () { switchView(button.dataset.view); });
+  });
+  document.getElementById("apply-filters").addEventListener("click", loadTraces);
+  document.getElementById("rc-run").addEventListener("click", loadRootCause);
+  document.getElementById("drift-run").addEventListener("click", loadDrift);
+  document.getElementById("tql-run").addEventListener("click", loadSearch);
+  document.getElementById("tql-input").addEventListener("keydown", function (event) {
+    if (event.key === "Enter") { loadSearch(); }
+  });
+  document.getElementById("cluster-run").addEventListener("click", loadClusters);
+
+  loadOverview();
+})();
+</script>
+</body>
+</html>

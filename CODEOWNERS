@@ -1,0 +1,20 @@
+# Code Owners
+
+# These owners will be the default reviewers for pull requests in these directories.
+
+# Global owners
+* @DARREN-2000
+
+# Core Analysis and SDK
+/tracemind/ @DARREN-2000
+/tests/ @DARREN-2000
+
+# Documentation
+/docs/ @DARREN-2000
+README.md @DARREN-2000
+ARCHITECTURE.md @DARREN-2000
+
+# Infrastructure and Deployment
+/deploy/ @DARREN-2000
+Dockerfile @DARREN-2000
+Makefile @DARREN-2000

@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" role="img" aria-label="38 individual failures collapsing into 8 distinct problems">
+  <title>Failure clustering: 38 raw failures collapse into 8 distinct problems</title>
+  <rect width="1000" height="470" rx="12" fill="#0d1117" stroke="#26303d" stroke-width="2"/>
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace">
+    <text x="40" y="44" font-size="13" fill="#8b98a5">38 failures, one dot each</text>
+    <text x="470" y="44" font-size="13" fill="#8b98a5">8 distinct problems, ranked by size</text>
+    <text x="420" y="250" font-size="22" fill="#4c8dff" text-anchor="middle">-&gt;</text>
+    <circle cx="190.7" cy="254.7" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 315.3 -173.7; 315.3 -173.7; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.0s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="332.3" cy="223.7" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 185.7 -142.7; 185.7 -142.7; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.02s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="207.4" cy="263.8" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 322.6 -182.8; 322.6 -182.8; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.04s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="110.4" cy="238.9" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 431.6 -157.9; 431.6 -157.9; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.06s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="244.0" cy="331.7" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 310.0 -250.7; 310.0 -250.7; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.08s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="83.2" cy="170.1" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 482.8 -89.1; 482.8 -89.1; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.1s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="82.2" cy="337.2" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 495.8 -256.2; 495.8 -256.2; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.12s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="263.0" cy="83.8" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 327.0 -2.8; 327.0 -2.8; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.14s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="349.7" cy="388.4" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 252.3 -307.4; 252.3 -307.4; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.16s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="251.2" cy="273.1" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 254.8 -148.1; 254.8 -148.1; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.1s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="102.2" cy="75.0" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 415.8 50.0; 415.8 50.0; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.12s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="213.5" cy="89.7" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 316.5 35.3; 316.5 35.3; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.14s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="112.1" cy="149.8" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 429.9 -24.8; 429.9 -24.8; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.16s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="64.0" cy="223.1" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 490.0 -98.1; 490.0 -98.1; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.18s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="187.2" cy="348.0" r="4" fill="#f85149" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 378.8 -223.0; 378.8 -223.0; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="210.7" cy="281.3" r="4" fill="#d29922" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 295.3 -112.3; 295.3 -112.3; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="204.9" cy="288.6" r="4" fill="#d29922" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 313.1 -119.6; 313.1 -119.6; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.22s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="192.2" cy="161.8" r="4" fill="#d29922" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 337.8 7.2; 337.8 7.2; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.24s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="354.3" cy="398.6" r="4" fill="#d29922" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 187.7 -229.6; 187.7 -229.6; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.26s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="307.1" cy="303.6" r="4" fill="#d29922" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 246.9 -134.6; 246.9 -134.6; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.28s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="149.6" cy="145.8" r="4" fill="#d29922" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 416.4 23.2; 416.4 23.2; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.3s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="141.7" cy="93.2" r="4" fill="#d29922" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 364.3 119.8; 364.3 119.8; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.3s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="284.9" cy="202.1" r="4" fill="#d29922" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 233.1 10.9; 233.1 10.9; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.32s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="309.0" cy="197.5" r="4" fill="#d29922" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 221.0 15.5; 221.0 15.5; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.34s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="342.4" cy="349.6" r="4" fill="#d29922" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 199.6 -136.6; 199.6 -136.6; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.36s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="55.2" cy="139.2" r="4" fill="#d29922" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 498.8 73.8; 498.8 73.8; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.38s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="328.1" cy="225.1" r="4" fill="#8b5cf6" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 177.9 31.9; 177.9 31.9; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.4s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="349.1" cy="201.2" r="4" fill="#8b5cf6" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 168.9 55.8; 168.9 55.8; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.42s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="76.9" cy="277.7" r="4" fill="#8b5cf6" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 453.1 -20.7; 453.1 -20.7; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.44s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="288.6" cy="159.0" r="4" fill="#8b5cf6" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 253.4 98.0; 253.4 98.0; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.46s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="81.1" cy="179.8" r="4" fill="#8b5cf6" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 472.9 77.2; 472.9 77.2; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.48s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="344.2" cy="320.2" r="4" fill="#8b5cf6" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 161.8 -19.2; 161.8 -19.2; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.5s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="90.4" cy="151.3" r="4" fill="#8b5cf6" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 427.6 149.7; 427.6 149.7; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.52s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="85.3" cy="89.8" r="4" fill="#8b5cf6" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 444.7 211.2; 444.7 211.2; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.54s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="294.1" cy="128.6" r="4" fill="#8b5cf6" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 247.9 172.4; 247.9 172.4; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.56s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="222.8" cy="217.7" r="4" fill="#4c8dff" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 283.2 127.3; 283.2 127.3; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="112.2" cy="311.5" r="4" fill="#4c8dff" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 405.8 33.5; 405.8 33.5; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.62s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <circle cx="94.3" cy="282.4" r="4" fill="#3fb950" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="0 0; 0 0; 411.7 106.6; 411.7 106.6; 0 0" keyTimes="0;0.15;0.45;0.85;1" dur="9s" begin="0.7s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle>
+    <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.5;0.85;1" dur="9s" repeatCount="indefinite"/>
+      <rect x="470" y="64" width="492" height="34" rx="7" fill="#161b22" stroke="#26303d"/>
+      <rect x="470" y="64" width="3" height="34" rx="2" fill="#f85149"/>
+      <text x="622" y="79" font-size="10.5" fill="#e6edf3">tool.parse_json: JSONDecodeError: Expecting value</text>
+      <text x="622" y="93" font-size="10" fill="#8b98a5">9 failures</text>
+      <text x="706" y="93" font-size="10" fill="#d29922">GROWING</text>
+    </g>
+    <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.5;0.85;1" dur="9s" repeatCount="indefinite"/>
+      <rect x="470" y="108" width="492" height="34" rx="7" fill="#161b22" stroke="#26303d"/>
+      <rect x="470" y="108" width="3" height="34" rx="2" fill="#f85149"/>
+      <text x="622" y="123" font-size="10.5" fill="#e6edf3">llm.gpt-4o: provider error: network</text>
+      <text x="622" y="137" font-size="10" fill="#8b98a5">6 failures</text>
+      <text x="706" y="137" font-size="10" fill="#8b98a5">steady</text>
+    </g>
+    <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.5;0.85;1" dur="9s" repeatCount="indefinite"/>
+      <rect x="470" y="152" width="492" height="34" rx="7" fill="#161b22" stroke="#26303d"/>
+      <rect x="470" y="152" width="3" height="34" rx="2" fill="#d29922"/>
+      <text x="622" y="167" font-size="10.5" fill="#e6edf3">tool.parse_json: context length exceeded for model</text>
+      <text x="622" y="181" font-size="10" fill="#8b98a5">6 failures</text>
+      <text x="706" y="181" font-size="10" fill="#d29922">GROWING</text>
+    </g>
+    <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.5;0.85;1" dur="9s" repeatCount="indefinite"/>
+      <rect x="470" y="196" width="492" height="34" rx="7" fill="#161b22" stroke="#26303d"/>
+      <rect x="470" y="196" width="3" height="34" rx="2" fill="#d29922"/>
+      <text x="622" y="211" font-size="10.5" fill="#e6edf3">tool.send_email: HTTP 503 from upstream service</text>
+      <text x="622" y="225" font-size="10" fill="#8b98a5">5 failures</text>
+      <text x="706" y="225" font-size="10" fill="#d29922">GROWING</text>
+    </g>
+    <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.5;0.85;1" dur="9s" repeatCount="indefinite"/>
+      <rect x="470" y="240" width="492" height="34" rx="7" fill="#161b22" stroke="#26303d"/>
+      <rect x="470" y="240" width="3" height="34" rx="2" fill="#8b5cf6"/>
+      <text x="622" y="255" font-size="10.5" fill="#e6edf3">tool.run_sql: HTTP 503 from upstream service</text>
+      <text x="622" y="269" font-size="10" fill="#8b98a5">5 failures</text>
+      <text x="706" y="269" font-size="10" fill="#3fb950">fading</text>
+    </g>
+    <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.5;0.85;1" dur="9s" repeatCount="indefinite"/>
+      <rect x="470" y="284" width="492" height="34" rx="7" fill="#161b22" stroke="#26303d"/>
+      <rect x="470" y="284" width="3" height="34" rx="2" fill="#8b5cf6"/>
+      <text x="622" y="299" font-size="10.5" fill="#e6edf3">tool.lookup_customer: HTTP 503 from upstream service</text>
+      <text x="622" y="313" font-size="10" fill="#8b98a5">4 failures</text>
+      <text x="706" y="313" font-size="10" fill="#8b98a5">steady</text>
+    </g>
+    <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.5;0.85;1" dur="9s" repeatCount="indefinite"/>
+      <rect x="470" y="328" width="492" height="34" rx="7" fill="#161b22" stroke="#26303d"/>
+      <rect x="470" y="328" width="3" height="34" rx="2" fill="#4c8dff"/>
+      <text x="622" y="343" font-size="10.5" fill="#e6edf3">tool.search_docs: HTTP 503 from upstream service</text>
+      <text x="622" y="357" font-size="10" fill="#8b98a5">2 failures</text>
+      <text x="706" y="357" font-size="10" fill="#8b98a5">steady</text>
+    </g>
+    <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.5;0.85;1" dur="9s" repeatCount="indefinite"/>
+      <rect x="470" y="372" width="492" height="34" rx="7" fill="#161b22" stroke="#26303d"/>
+      <rect x="470" y="372" width="3" height="34" rx="2" fill="#3fb950"/>
+      <text x="622" y="387" font-size="10.5" fill="#e6edf3">llm.gpt-4o-mini: provider error: rate_limit</text>
+      <text x="622" y="401" font-size="10" fill="#8b98a5">1 failures</text>
+      <text x="706" y="401" font-size="10" fill="#8b98a5">steady</text>
+    </g>
+    <text x="500" y="444" font-size="12" fill="#8b98a5" text-anchor="middle">normalised lexically, so ids and line numbers do not split one problem into forty - and each cluster is labelled growing, steady or fading</text>
+  </g>
+</svg>

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" width="1000" height="300" role="img" aria-label="TraceMind data flow from SDK through sampler and store to analysis and CI gate">
+  <title>Data flow: SDK -&gt; sampler -&gt; SQLite store -&gt; analysis kernel -&gt; CLI, API and CI gate</title>
+
+  <defs>
+    <linearGradient id="pipeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4c8dff"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#3fb950"/>
+    </linearGradient>
+    <path id="flowPath" d="M 150 150 H 850" fill="none"/>
+  </defs>
+
+  <rect width="1000" height="300" rx="12" fill="#0d1117" stroke="#26303d" stroke-width="2"/>
+
+  <!-- the rail -->
+  <line x1="150" y1="150" x2="850" y2="150" stroke="#26303d" stroke-width="3" stroke-linecap="round"/>
+  <line x1="150" y1="150" x2="850" y2="150" stroke="url(#pipeGrad)" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 14" opacity="0.8">
+    <animate attributeName="stroke-dashoffset" values="48;0" dur="1.6s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- spans travelling the rail -->
+  <g>
+    <circle r="6" fill="#4c8dff">
+      <animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1">
+        <mpath href="#flowPath"/>
+      </animateMotion>
+      <animate attributeName="fill" values="#4c8dff;#8b5cf6;#3fb950" dur="4s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="5" fill="#8b5cf6" opacity="0.85">
+      <animateMotion dur="4s" begin="1.3s" repeatCount="indefinite">
+        <mpath href="#flowPath"/>
+      </animateMotion>
+    </circle>
+    <circle r="5" fill="#f85149">
+      <animateMotion dur="4s" begin="2.6s" repeatCount="indefinite">
+        <mpath href="#flowPath"/>
+      </animateMotion>
+    </circle>
+  </g>
+
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" text-anchor="middle">
+    <!-- stage 1 -->
+    <g>
+      <rect x="40" y="110" width="120" height="80" rx="10" fill="#161b22" stroke="#4c8dff">
+        <animate attributeName="stroke-opacity" values="0.4;1;0.4" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <text x="100" y="144" font-size="13" fill="#e6edf3">SDK</text>
+      <text x="100" y="164" font-size="10" fill="#8b98a5">1 decorator</text>
+    </g>
+
+    <!-- stage 2 -->
+    <g>
+      <rect x="215" y="110" width="130" height="80" rx="10" fill="#161b22" stroke="#4c8dff">
+        <animate attributeName="stroke-opacity" values="0.4;1;0.4" dur="4s" begin="0.5s" repeatCount="indefinite"/>
+      </rect>
+      <text x="280" y="144" font-size="13" fill="#e6edf3">tail sampler</text>
+      <text x="280" y="164" font-size="10" fill="#8b98a5">keeps every error</text>
+    </g>
+
+    <!-- stage 3 -->
+    <g>
+      <rect x="400" y="110" width="130" height="80" rx="10" fill="#161b22" stroke="#8b5cf6">
+        <animate attributeName="stroke-opacity" values="0.4;1;0.4" dur="4s" begin="1s" repeatCount="indefinite"/>
+      </rect>
+      <text x="465" y="144" font-size="13" fill="#e6edf3">SQLite store</text>
+      <text x="465" y="164" font-size="10" fill="#8b98a5">one file, WAL</text>
+    </g>
+
+    <!-- stage 4 -->
+    <g>
+      <rect x="585" y="110" width="140" height="80" rx="10" fill="#161b22" stroke="#8b5cf6">
+        <animate attributeName="stroke-opacity" values="0.4;1;0.4" dur="4s" begin="1.5s" repeatCount="indefinite"/>
+      </rect>
+      <text x="655" y="144" font-size="13" fill="#e6edf3">analysis kernel</text>
+      <text x="655" y="164" font-size="10" fill="#8b98a5">pure functions</text>
+    </g>
+
+    <!-- stage 5 -->
+    <g>
+      <rect x="790" y="110" width="170" height="80" rx="10" fill="#161b22" stroke="#3fb950">
+        <animate attributeName="stroke-opacity" values="0.4;1;0.4" dur="4s" begin="2s" repeatCount="indefinite"/>
+      </rect>
+      <text x="875" y="144" font-size="13" fill="#e6edf3">CLI / API / gate</text>
+      <text x="875" y="164" font-size="10" fill="#8b98a5">answers, not charts</text>
+    </g>
+  </g>
+
+  <!-- annotations -->
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#8b98a5" text-anchor="middle">
+    <text x="100" y="62">instrument</text>
+    <text x="280" y="62">decide what to keep</text>
+    <text x="465" y="62">persist</text>
+    <text x="655" y="62">explain</text>
+    <text x="875" y="62">act</text>
+
+    <line x1="100" y1="74" x2="100" y2="104" stroke="#26303d"/>
+    <line x1="280" y1="74" x2="280" y2="104" stroke="#26303d"/>
+    <line x1="465" y1="74" x2="465" y2="104" stroke="#26303d"/>
+    <line x1="655" y1="74" x2="655" y2="104" stroke="#26303d"/>
+    <line x1="875" y1="74" x2="875" y2="104" stroke="#26303d"/>
+
+    <text x="500" y="246" fill="#8b98a5">every stage is a pure function of the one before it, so every stage is testable in isolation</text>
+    <text x="500" y="268" fill="#4c8dff">no broker  .  no daemon  .  no cloud account  .  no runtime dependencies</text>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+# Single-node deployment: one container, one volume, no database server.
+services:
+  tracemind:
+    build: ..
+    image: tracemind:latest
+    container_name: tracemind
+    restart: unless-stopped
+    ports:
+      - "4318:4318"      # OTLP/HTTP ingest + JSON API + dashboard
+    environment:
+      TRACEMIND_DB: /data/tracemind.db
+      TRACEMIND_API_KEY: ${TRACEMIND_API_KEY:-}
+    volumes:
+      - tracemind-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:4318/healthz',timeout=2)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  tracemind-data:

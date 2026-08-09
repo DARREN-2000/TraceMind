@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" width="1000" height="440" role="img" aria-label="Animated terminal showing tracemind rootcause output">
+  <title>tracemind rootcause: gpt-4o-mini fails 4x more often than baseline</title>
+
+  <defs>
+    <clipPath id="rcCard">
+      <rect x="0" y="0" width="1000" height="440" rx="12"/>
+    </clipPath>
+    <clipPath id="rcType">
+      <rect x="30" y="58" height="22" width="0">
+        <animate attributeName="width" values="0;0;420;420" keyTimes="0;0.02;0.20;1" dur="14s" repeatCount="indefinite"/>
+      </rect>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#rcCard)" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13">
+    <rect width="1000" height="440" rx="12" fill="#010409"/>
+    <rect width="1000" height="36" fill="#161b22"/>
+    <circle cx="22" cy="18" r="5" fill="#f85149"/>
+    <circle cx="42" cy="18" r="5" fill="#d29922"/>
+    <circle cx="62" cy="18" r="5" fill="#3fb950"/>
+    <text x="500" y="23" text-anchor="middle" font-size="11" fill="#8b98a5">tracemind</text>
+
+    <!-- typed command -->
+    <g clip-path="url(#rcType)">
+      <text x="30" y="74" fill="#3fb950">$ <tspan fill="#e6edf3">python -m tracemind.cli --db traces.db rootcause</tspan></text>
+    </g>
+    <rect x="30" y="59" width="8" height="17" fill="#4c8dff">
+      <animate attributeName="x" values="30;30;450;450" keyTimes="0;0.02;0.20;1" dur="14s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0;1;0;1;0;1" dur="1.1s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- output lines, revealed in sequence -->
+    <g fill="#8b98a5">
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.22;0.25;1" dur="14s" repeatCount="indefinite"/>
+        <text x="30" y="108">outcome <tspan fill="#e6edf3">error</tspan>   <tspan fill="#f85149">38</tspan> of <tspan fill="#e6edf3">600</tspan> traces   baseline <tspan fill="#e6edf3">6.3%</tspan>   tested 14 dimensions</text>
+      </g>
+
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.28;0.31;1" dur="14s" repeatCount="indefinite"/>
+        <rect x="30" y="126" width="940" height="96" rx="8" fill="#0d1117" stroke="#26303d"/>
+        <rect x="30" y="126" width="3" height="96" rx="2" fill="#f85149"/>
+        <text x="48" y="150" fill="#4c8dff">#1</text>
+        <text x="78" y="150" fill="#e6edf3">gen_ai.request.model = gpt-4o-mini</text>
+        <text x="48" y="174">outcome rate <tspan fill="#f85149">16.8%</tspan>  vs baseline <tspan fill="#e6edf3">4.2%</tspan>  lift <tspan fill="#f85149">4.00x</tspan>  95% CI [<tspan fill="#e6edf3">1.9x, 8.4x</tspan>]</text>
+        <text x="48" y="196">coverage <tspan fill="#e6edf3">45%</tspan>  support <tspan fill="#e6edf3">n=101</tspan>  p <tspan fill="#e6edf3">2.0e-06</tspan></text>
+        <g>
+          <rect x="640" y="182" width="196" height="20" rx="10" fill="#12261a" stroke="#3fb950"/>
+          <text x="656" y="196" fill="#3fb950" font-size="11">survives Benjamini-Hochberg</text>
+        </g>
+      </g>
+
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.36;0.39;1" dur="14s" repeatCount="indefinite"/>
+        <text x="30" y="248" fill="#d29922">warning</text>
+        <text x="104" y="248">confounded with <tspan fill="#e6edf3">release=2024.11.3</tspan> - these two move together, one may be spurious</text>
+      </g>
+
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.44;0.47;1" dur="14s" repeatCount="indefinite"/>
+        <text x="30" y="276">span blame  <tspan fill="#e6edf3">tool.parse_json</tspan> 9 parse   <tspan fill="#e6edf3">tool.parse_json</tspan> 6 context_length   <tspan fill="#e6edf3">tool.send_email</tspan> 5 upstream_5xx</text>
+      </g>
+
+      <!-- second command -->
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.54;0.56;1" dur="14s" repeatCount="indefinite"/>
+        <text x="30" y="316" fill="#3fb950">$ <tspan fill="#e6edf3">python -m tracemind.cli --db traces.db clusters</tspan></text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.62;0.65;1" dur="14s" repeatCount="indefinite"/>
+        <text x="30" y="344"><tspan fill="#e6edf3">38</tspan> failures collapse into <tspan fill="#3fb950">8</tspan> distinct problem(s); 0 started inside the recent window</text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.68;0.71;1" dur="14s" repeatCount="indefinite"/>
+        <text x="30" y="368">  <tspan fill="#d29922">[GROWING]</tspan> <tspan fill="#e6edf3">tool.parse_json</tspan>: JSONDecodeError: Expecting value: line 1 column 1   <tspan fill="#e6edf3">9</tspan>   <tspan fill="#8b98a5">1 -&gt; 8 across window halves</tspan></text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.72;0.75;1" dur="14s" repeatCount="indefinite"/>
+        <text x="30" y="390">  <tspan fill="#3fb950">[fading] </tspan> <tspan fill="#e6edf3">tool.run_sql</tspan>: HTTP 503 from upstream service   <tspan fill="#e6edf3">5</tspan>   <tspan fill="#8b98a5">4 -&gt; 1 across window halves</tspan></text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.80;0.83;1" dur="14s" repeatCount="indefinite"/>
+        <text x="30" y="418" fill="#3fb950">$ <tspan fill="#4c8dff">_</tspan></text>
+      </g>
+    </g>
+
+    <rect x="0" y="0" width="1000" height="440" rx="12" fill="none" stroke="#26303d" stroke-width="2"/>
+  </g>
+</svg>

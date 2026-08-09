@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tracemind"
+version = "0.1.0"
+description = "The root-cause engine for LLM and agent systems: OTLP-compatible tracing, statistical root-cause analysis, deterministic replay and a CI regression gate, with zero runtime dependencies."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Darren Babu" }]
+keywords = ["llm", "observability", "opentelemetry", "tracing", "evals", "root-cause", "mlops", "agents"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: System :: Monitoring",
+  "Typing :: Typed",
+]
+
+# No runtime dependencies. This is a feature, not an oversight: see ADR-0002.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["ruff>=0.5", "mypy>=1.10"]
+integrations = ["openai>=1.30", "langchain-core>=0.2"]
+
+[project.urls]
+Homepage = "https://github.com/DARREN-2000/TraceMind"
+Source = "https://github.com/DARREN-2000/TraceMind"
+Issues = "https://github.com/DARREN-2000/TraceMind/issues"
+
+[project.scripts]
+tracemind = "tracemind.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tracemind*"]
+
+[tool.setuptools.package-data]
+tracemind = ["dashboard/*.html", "py.typed"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_unused_ignores = true
+warn_redundant_casts = true
+ignore_missing_imports = true

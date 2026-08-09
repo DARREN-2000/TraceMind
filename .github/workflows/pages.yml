@@ -1,0 +1,54 @@
+name: GitHub Pages
+
+# The site is plain HTML, CSS and JS served straight from docs/. There is no
+# build step because there is nothing to build: no npm, no bundler, no
+# framework. The only generated artifacts are the playground's data files, and
+# this workflow regenerates them from the real code so the demo can never drift
+# away from what the library actually does.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the test suite
+        run: python -m unittest discover -s tests
+
+      - name: Generate the demo dataset
+        run: python -m tracemind.cli --db /tmp/demo.db demo --reset
+
+      - name: Build playground assets from the real engine
+        run: python scripts/build_site.py /tmp/demo.db
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

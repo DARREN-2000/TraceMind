@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground - TraceMind</title>
+<meta name="description" content="Run the real TraceMind analysis kernel in your browser against a real 600-trace SQLite database. Root cause, TQL, clustering, sessions, alerts and a live Python REPL.">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/playground.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%234c8dff'/></svg>">
+</head>
+<body class="pg">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><span class="dot"></span> TraceMind</a>
+    <nav class="links">
+      <a href="./">Home</a>
+      <a href="https://github.com/DARREN-2000/TraceMind">GitHub</a>
+      <span id="engine-badge" class="pill info">booting</span>
+    </nav>
+  </div>
+</header>
+
+<div id="boot" class="boot">
+  <div class="boot-inner">
+    <div class="boot-title">Starting the real engine</div>
+    <p class="boot-sub">
+      Downloading Python (Pyodide), the TraceMind package and a 600-trace SQLite database.
+      Everything then runs locally in this tab. Nothing is sent anywhere.
+    </p>
+    <div class="bar"><div class="bar-fill" id="boot-bar"></div></div>
+    <div class="boot-log mono" id="boot-log"></div>
+    <button class="btn" id="boot-skip">Skip and use precomputed results</button>
+  </div>
+</div>
+
+<div class="shell" id="shell" hidden>
+  <aside class="side">
+    <div class="side-group">
+      <div class="side-label">Analyse</div>
+      <button class="nav active" data-view="overview">Overview</button>
+      <button class="nav" data-view="rootcause">Root cause</button>
+      <button class="nav" data-view="clusters">Failure clusters</button>
+      <button class="nav" data-view="sessions">Sessions</button>
+      <button class="nav" data-view="alerts">Alerts</button>
+    </div>
+    <div class="side-group">
+      <div class="side-label">Explore</div>
+      <button class="nav" data-view="search">TQL console</button>
+      <button class="nav" data-view="trace">Trace waterfall</button>
+      <button class="nav" data-view="repl">Python REPL</button>
+    </div>
+    <div class="side-foot">
+      <div id="engine-detail" class="mono"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- OVERVIEW -->
+    <section class="view" id="view-overview">
+      <h1 class="vh">Overview</h1>
+      <p class="vs">A demo dataset of an agent answering support questions. Six hundred traces,
+      3,844 spans, two models, three releases, and a fault planted deliberately so you can watch
+      the engine find it.</p>
+      <div class="cards" id="ov-cards"></div>
+      <div class="panel">
+        <div class="panel-h">Traffic and errors, hourly</div>
+        <div class="panel-b"><div id="ov-chart" class="chart"></div></div>
+      </div>
+      <div class="two">
+        <div class="panel">
+          <div class="panel-h">Spend by model</div>
+          <div class="panel-b" id="ov-cost"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h">Start here</div>
+          <div class="panel-b">
+            <ol class="steps">
+              <li>Open <strong>Root cause</strong>. The engine has never been told what the planted
+              fault is; it derives it.</li>
+              <li>Open <strong>Failure clusters</strong> to see 38 errors collapse into a handful of
+              actual problems.</li>
+              <li>Try the <strong>TQL console</strong>, then deliberately misspell a field to see
+              the tool refuse rather than return zero rows.</li>
+              <li>Use the <strong>Python REPL</strong> to call the same functions yourself.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROOT CAUSE -->
+    <section class="view" id="view-rootcause" hidden>
+      <h1 class="vh">Root cause</h1>
+      <p class="vs">Every dimension is tested against the outcome with a two-proportion z-test,
+      corrected with Benjamini-Hochberg, then ranked by a blend of effect size, coverage,
+      confidence and support. Confounded dimensions are grouped, not double-counted.</p>
+      <div class="toolbar">
+        <label>Outcome
+          <select id="rc-outcome">
+            <option value="error">error</option>
+            <option value="slow">slow</option>
+            <option value="expensive">expensive</option>
+          </select>
+        </label>
+        <button class="btn" id="rc-run">Run analysis</button>
+        <span class="hint" id="rc-timing"></span>
+      </div>
+      <div id="rc-summary"></div>
+      <div id="rc-results"></div>
+    </section>
+
+    <!-- CLUSTERS -->
+    <section class="view" id="view-clusters" hidden>
+      <h1 class="vh">Failure clusters</h1>
+      <p class="vs">Error messages are format strings with holes. Numbers, uuids, paths and quoted
+      strings are masked, then near-duplicates are merged by shingle similarity - bucketed by call
+      site, because where a failure happened is part of what the failure is.</p>
+      <div class="toolbar">
+        <label>Similarity
+          <input type="range" id="cl-threshold" min="0.3" max="0.9" step="0.05" value="0.55">
+          <span class="mono" id="cl-threshold-v">0.55</span>
+        </label>
+        <button class="btn" id="cl-run">Recluster</button>
+        <span class="hint">Lower merges more aggressively. Over-merging hides problems, so the
+        default errs toward splitting.</span>
+      </div>
+      <div id="cl-summary"></div>
+      <div id="cl-results"></div>
+    </section>
+
+    <!-- SESSIONS -->
+    <section class="view" id="view-sessions" hidden>
+      <h1 class="vh">Sessions</h1>
+      <p class="vs">Traces grouped into conversations, then scored for struggle, abandonment and
+      rephrasing. Watch the rephrase rate: payload capture is partial in this dataset, so it is
+      reported honestly rather than as a confident number.</p>
+      <div class="cards" id="se-cards"></div>
+      <div id="se-warnings"></div>
+      <div class="panel">
+        <div class="panel-h">Worst sessions</div>
+        <div class="panel-b" id="se-table"></div>
+      </div>
+    </section>
+
+    <!-- ALERTS -->
+    <section class="view" id="view-alerts" hidden>
+      <h1 class="vh">Alerts</h1>
+      <p class="vs">Each rule compares a window against its own baseline. Rules without enough data
+      refuse to guess, and every triggered alert carries the root-cause hypotheses and failure
+      clusters behind it, so the page contains the diagnosis and not just the symptom.</p>
+      <div id="al-results"></div>
+    </section>
+
+    <!-- SEARCH -->
+    <section class="view" id="view-search" hidden>
+      <h1 class="vh">TQL console</h1>
+      <p class="vs">A query language that compiles to parameterised SQL and explains itself back to
+      you before you trust the number.</p>
+      <div class="query-row">
+        <input id="q-input" class="mono" value="error:true order:cost limit:20" spellcheck="false">
+        <button class="btn primary" id="q-run">Run</button>
+      </div>
+      <div class="chips" id="q-examples"></div>
+      <div id="q-explain"></div>
+      <div id="q-results"></div>
+      <div class="panel" style="margin-top:22px">
+        <div class="panel-h">Query reference</div>
+        <div class="panel-b ref">
+          <div><code>error:true</code> failed traces</div>
+          <div><code>cost&gt;0.01</code> spend in USD</div>
+          <div><code>duration&gt;5s</code> also ms, m</div>
+          <div><code>model:gpt-4o</code> any model on the trace</div>
+          <div><code>error_class:timeout</code> classified failure</div>
+          <div><code>tool:search_docs</code> a tool span ran</div>
+          <div><code>span:retriever</code> span kind present</div>
+          <div><code>dim:retrieval.top_k=3</code> any attribute</div>
+          <div><code>text:"connection reset"</code> message search</div>
+          <div><code>since:24h until:1h</code> time window</div>
+          <div><code>order:cost limit:20</code> sort and cap</div>
+          <div><code>scored:true</code> has eval scores</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRACE -->
+    <section class="view" id="view-trace" hidden>
+      <h1 class="vh">Trace waterfall</h1>
+      <p class="vs">Pick a trace to see its span tree, timings, token counts and the attributes that
+      become root-cause dimensions.</p>
+      <div class="toolbar">
+        <label>Trace <select id="tr-select"></select></label>
+        <span class="hint" id="tr-meta"></span>
+      </div>
+      <div id="tr-waterfall"></div>
+      <div id="tr-detail"></div>
+    </section>
+
+    <!-- REPL -->
+    <section class="view" id="view-repl" hidden>
+      <h1 class="vh">Python REPL</h1>
+      <p class="vs">This is the actual package, imported in your browser, with the demo database
+      already open as <code>store</code>. Everything the CLI can do, you can do here.</p>
+      <div id="repl-unavailable" class="callout warn" hidden>
+        The REPL needs the Python runtime, which did not load. Everything else on this page is
+        running from precomputed results.
+        <button class="btn" id="repl-retry" style="margin-top:12px">Try loading Python again</button>
+      </div>
+      <div id="repl-ui">
+        <div class="chips" id="repl-examples"></div>
+        <textarea id="repl-code" class="mono" spellcheck="false" rows="9"></textarea>
+        <div class="toolbar">
+          <button class="btn primary" id="repl-run">Run (Ctrl+Enter)</button>
+          <button class="btn" id="repl-clear">Clear output</button>
+          <span class="hint" id="repl-timing"></span>
+        </div>
+        <pre class="out mono" id="repl-out"></pre>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="assets/playground.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+# Deliberately a StatefulSet with one replica: the default store is a single
+# SQLite file with one writer (ADR-0003). Scaling this to N replicas would
+# silently corrupt nothing but would serialize badly and split the data across
+# volumes. If you need more than one replica, swap the store first.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tracemind
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: tracemind-auth
+  namespace: tracemind
+type: Opaque
+stringData:
+  api-key: "change-me"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tracemind
+  namespace: tracemind
+spec:
+  selector:
+    app: tracemind
+  ports:
+    - name: http
+      port: 4318
+      targetPort: 4318
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: tracemind
+  namespace: tracemind
+spec:
+  serviceName: tracemind
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tracemind
+  template:
+    metadata:
+      labels:
+        app: tracemind
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: tracemind
+          image: ghcr.io/darren-2000/tracemind:latest
+          args: ["serve", "--host", "0.0.0.0", "--port", "4318"]
+          ports:
+            - containerPort: 4318
+          env:
+            - name: TRACEMIND_DB
+              value: /data/tracemind.db
+            - name: TRACEMIND_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: tracemind-auth
+                  key: api-key
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits:   { cpu: "1000m", memory: "1Gi" }
+          livenessProbe:
+            httpGet: { path: /healthz, port: 4318 }
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          readinessProbe:
+            httpGet: { path: /healthz, port: 4318 }
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 20Gi
+---
+# Retention: SQLite does not expire rows on its own (ADR-0003).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: tracemind-prune
+  namespace: tracemind
+spec:
+  schedule: "0 3 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: prune
+              image: ghcr.io/darren-2000/tracemind:latest
+              args: ["--db", "/data/tracemind.db", "prune", "--older-than-days", "30"]
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: data-tracemind-0

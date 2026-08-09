@@ -1,0 +1,10 @@
+TraceMind
+Copyright 2026 Darren
+
+This product includes software developed as an independent open-source
+project.
+
+TraceMind has no required runtime dependencies. The optional provider and
+framework integrations (OpenAI, Anthropic, LiteLLM, LangChain) are imported
+lazily and are the property of their respective owners; TraceMind bundles no
+third-party code.

@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceMind - the root-cause engine for LLM and agent systems</title>
+<meta name="description" content="Open-source LLM and agent observability with a statistical root-cause engine, deterministic replay, and a CI regression gate. Zero runtime dependencies. Try the real engine in your browser.">
+<meta property="og:title" content="TraceMind - the root-cause engine for LLM and agent systems">
+<meta property="og:description" content="Most LLM observability tools show you what happened. TraceMind tells you why, with statistics you can audit. Zero dependencies. Playground runs the real engine in your browser.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%234c8dff'/></svg>">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><span class="dot"></span> TraceMind</a>
+    <nav class="links">
+      <a href="#why">Why</a>
+      <a href="#features">Features</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#quickstart">Quickstart</a>
+      <a href="https://github.com/DARREN-2000/TraceMind">GitHub</a>
+      <a class="cta" href="playground.html">Playground</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><span class="pip"></span> 309 tests passing &middot; zero runtime dependencies</div>
+    <h1 class="title">Your traces show what<br>happened. TraceMind<br><span class="grad">tells you why.</span></h1>
+    <p class="lede">
+      An LLM and agent observability platform built around a <strong>statistical root-cause engine</strong>:
+      it ranks the dimensions that actually explain your failures, with p-values, effect sizes,
+      multiple-testing correction and explicit confounding warnings.
+    </p>
+    <p class="lede">
+      The entire runtime is the Python standard library. Storage is one SQLite file.
+    </p>
+    <div class="hero-actions">
+      <a class="btn primary" href="playground.html">Open the playground &rarr;</a>
+      <a class="btn" href="https://github.com/DARREN-2000/TraceMind">View source</a>
+      <a class="btn" href="#quickstart">60-second quickstart</a>
+    </div>
+    <div class="callout" style="margin-top:34px;max-width:720px">
+      <strong>The playground is not a mock.</strong> It loads the real TraceMind package into your
+      browser with Pyodide and runs the actual analysis kernel against a real 600-trace SQLite
+      database. The numbers you see are computed on your machine, from the same code that runs in CI.
+    </div>
+  </div>
+</div>
+
+<div class="strip">
+  <div class="wrap">
+    <div class="stat"><div class="v">0</div><div class="k">runtime deps</div></div>
+    <div class="stat"><div class="v">309</div><div class="k">tests passing</div></div>
+    <div class="stat"><div class="v">13.8k</div><div class="k">lines of Python</div></div>
+    <div class="stat"><div class="v">11</div><div class="k">documented ADRs</div></div>
+  </div>
+</div>
+
+<section id="why">
+  <div class="wrap">
+    <h2 class="sec">The problem</h2>
+    <h3 class="big">Dashboards tell you the error rate doubled.<br>Then you go read traces for three hours.</h3>
+    <p class="sub">
+      Every LLM observability tool can draw the spike. Almost none will tell you which model version,
+      prompt, retrieval depth, tool or release is responsible for it. That last step is the entire job,
+      and it is left to a human scrolling through a trace list.
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <h4>What other tools give you</h4>
+        <p>A latency chart, a cost chart, a searchable trace list, and an LLM-generated summary that
+        restates the chart in prose. The correlation work is manual, and manual correlation across
+        30 dimensions is exactly where confirmation bias lives.</p>
+      </div>
+      <div class="card">
+        <h4>What TraceMind gives you</h4>
+        <p>A ranked, significance-tested list of the dimensions associated with failure, corrected
+        for multiple comparisons, with confounded dimensions grouped rather than double-counted,
+        and coverage so you know whether fixing it is worth your afternoon.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:22px">
+      <pre class="code"><span class="c">$ tracemind rootcause --outcome error</span>
+
+analysed <span class="b">600</span> traces, <span class="r">38</span> failures (6.3% baseline), 32 dimensions tested
+
+<span class="y">#1</span>  gen_ai.request.model = <span class="y">gpt-4o-mini</span>
+    <span class="r">16.8%</span> fail vs <span class="g">4.2%</span> baseline   <span class="b">4.00x</span> more likely
+    covers <span class="b">45%</span> of all failures   n=101   p=<span class="g">2e-06</span>   q&lt;0.05 after Benjamini-Hochberg
+
+<span class="c">#2  prompt.version = v3            confounded with #1, reported together, not ranked</span></pre>
+    </div>
+
+    <div class="callout" style="margin-top:22px">
+      <strong>Honest by construction.</strong> This is observational analysis. It ranks associations
+      and says so; it does not claim causation, and it warns you when two dimensions moved together
+      so you cannot tell them apart. A tool that hides that distinction is not being helpful.
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2 class="sec">What is inside</h2>
+    <h3 class="big">Twelve things it does that matter</h3>
+    <p class="sub">Each of these exists because the alternative silently misleads someone at 2am.</p>
+
+    <div class="grid three">
+      <div class="card">
+        <span class="num">01</span>
+        <h4>Statistical root cause</h4>
+        <p>Two-proportion z-tests and Mann-Whitney U across every dimension, Benjamini-Hochberg
+        correction, Cliff's delta effect sizes, and confound detection that groups inseparable
+        dimensions instead of ranking them twice.</p>
+      </div>
+      <div class="card">
+        <span class="num">02</span>
+        <h4>Deterministic replay</h4>
+        <p>Re-run a failed trace against a recorded cassette, change one variable, and see what
+        would have happened. Uncovered calls are counted and reported, never silently faked.</p>
+      </div>
+      <div class="card">
+        <span class="num">03</span>
+        <h4>A CI gate you can trust</h4>
+        <p>Blocks a merge only when a regression is both statistically significant and materially
+        large. A gate that fails on noise gets disabled in a week, and then it protects nothing.</p>
+      </div>
+      <div class="card">
+        <span class="num">04</span>
+        <h4>Drift before blame</h4>
+        <p>PSI over token distributions and total-variation distance over categorical dimensions,
+        because half of all "the model got worse" incidents are really "the traffic changed".</p>
+      </div>
+      <div class="card">
+        <span class="num">05</span>
+        <h4>Tail-based sampling</h4>
+        <p>Decides after the trace finishes: keep every error, slow and expensive trace, plus a
+        base-rate sample of everything else so the control group stays honest.</p>
+      </div>
+      <div class="card">
+        <span class="num">06</span>
+        <h4>TQL, and typos are errors</h4>
+        <p><code>error:true cost&gt;0.001 order:cost</code> compiles to parameterised SQL and explains
+        itself in English. A misspelled field returns <span class="pill error">400</span> with a
+        suggestion, never a silent empty result.</p>
+      </div>
+      <div class="card">
+        <span class="num">07</span>
+        <h4>Failure clustering</h4>
+        <p>38 errors are usually 5 problems. Lexical normalisation, no embedding model, no vector
+        index, and cluster ids stable enough to paste into a ticket.</p>
+      </div>
+      <div class="card">
+        <span class="num">08</span>
+        <h4>Sessions that admit ignorance</h4>
+        <p>Struggle, abandonment and rephrasing per session. When payload capture is off, the
+        rephrase rate reports <span class="pill">unknown</span>, not a confident zero.</p>
+      </div>
+      <div class="card">
+        <span class="num">09</span>
+        <h4>Alerting on change</h4>
+        <p>Windows compared against their own baseline, not static thresholds. Too little data
+        produces "too few to say anything" instead of a guess.</p>
+      </div>
+      <div class="card">
+        <span class="num">10</span>
+        <h4>Adapters that wrap</h4>
+        <p>OpenAI, Anthropic and LiteLLM, wrapped rather than monkeypatched. Streaming measures
+        time-to-first-token; Anthropic cache reads and writes are priced separately.</p>
+      </div>
+      <div class="card">
+        <span class="num">11</span>
+        <h4>Prometheus and live tail</h4>
+        <p><code>/metrics</code> for the Grafana stack you already run, and SSE polled from SQLite.
+        No Redis, no Kafka, no sidecar.</p>
+      </div>
+      <div class="card">
+        <span class="num">12</span>
+        <h4>Zero dependencies</h4>
+        <p>Standard library only. One SQLite file you can <code>scp</code>, open anywhere, or
+        delete. Every export path swallows its own exceptions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="quickstart">
+  <div class="wrap">
+    <h2 class="sec">Quickstart</h2>
+    <h3 class="big">Sixty seconds, no account, no cloud</h3>
+    <p class="sub">There is no signup, no API key and no hosted backend. It runs on your machine.</p>
+
+    <div class="tabs" id="qs-tabs">
+      <button class="tab active" data-pane="qs-cli">Try the demo</button>
+      <button class="tab" data-pane="qs-inst">Instrument your app</button>
+      <button class="tab" data-pane="qs-ci">CI gate</button>
+      <button class="tab" data-pane="qs-alert">Alerting</button>
+    </div>
+
+    <div id="qs-cli" class="qs-pane">
+      <pre class="code"><span class="c"># no pip install needed - stdlib only</span>
+git clone https://github.com/DARREN-2000/TraceMind &amp;&amp; cd TraceMind
+
+python3 -m tracemind.cli demo --reset      <span class="c"># 600 realistic traces</span>
+python3 -m tracemind.cli rootcause         <span class="c"># why are they failing</span>
+python3 -m tracemind.cli clusters          <span class="c"># 38 failures -&gt; 5 problems</span>
+python3 -m tracemind.cli serve             <span class="c"># dashboard on :4318</span></pre>
+    </div>
+
+    <div id="qs-inst" class="qs-pane" hidden>
+      <pre class="code"><span class="kw">from</span> tracemind <span class="kw">import</span> span, integrations
+
+client = integrations.instrument(OpenAI())   <span class="c"># or Anthropic(), or litellm</span>
+
+<span class="kw">with</span> span(<span class="s">"agent.answer"</span>, session_id=user_session) <span class="kw">as</span> s:
+    docs = retrieve(question)
+    s.set(<span class="s">"retrieval.top_k"</span>, len(docs))     <span class="c"># becomes a root-cause dimension</span>
+    <span class="kw">return</span> client.chat.completions.create(
+        model=<span class="s">"gpt-4o"</span>, messages=build(docs, question)
+    )</pre>
+      <div class="callout" style="margin-top:14px">
+        Any attribute you set becomes a dimension the root-cause engine will test for you. That is
+        the whole contract: <strong>record what varies, and the statistics come free.</strong>
+      </div>
+    </div>
+
+    <div id="qs-ci" class="qs-pane" hidden>
+      <pre class="code"><span class="c">- name: LLM regression gate</span>
+  run: |
+    python -m tracemind.cli eval --target app.agent:answer \
+      --dataset evals/golden.jsonl --scorers exact_match,json_valid
+    python -m tracemind.cli gate --baseline $BASE --candidate $SHA \
+      --markdown &gt;&gt; $GITHUB_STEP_SUMMARY
+
+<span class="c"># FAIL  pass rate dropped 30.0% (100.0% -&gt; 70.0%, p=0.000172), budget is 3.0%</span></pre>
+    </div>
+
+    <div id="qs-alert" class="qs-pane" hidden>
+      <pre class="code"><span class="c">$ tracemind alerts --init            # write default rules</span>
+<span class="c">$ tracemind alerts --to slack://...  # run from cron</span>
+
+[<span class="g"> ok </span>] error-rate-regression: 4 trace(s) in the window, needs 30; too few to say anything
+[<span class="r">FIRE</span>] cost-spike: $0.0141 -&gt; $0.0389 per trace (+176%), baseline 24h
+       likely cause: gen_ai.request.model=gpt-4o-mini  (4.00x, covers 45%)
+       cluster: tool.parse_json JSONDecodeError  x9  growing</pre>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="wrap">
+    <h2 class="sec">Architecture</h2>
+    <h3 class="big">Six layers, each usable alone</h3>
+    <p class="sub">
+      You can import the statistics kernel without the SDK, or point the analysis at a database
+      written by something else. Nothing here requires adopting all of it.
+    </p>
+
+    <pre class="code">  your app  --&gt;  tracemind SDK  --&gt;  processor  --&gt;  exporter  --+
+                 (contextvars,      (batch +        (sqlite /    |
+                  async-safe)        tail sample)    OTLP HTTP)  |
+                                                                 v
+  OTel SDK  ------ OTLP/HTTP ------&gt;   collector   ---------&gt;  SQLite
+                                      (stdlib http)              |
+                                                                 v
+                                             +---------------------------+
+                                             |     analysis kernel       |
+                                             |  stats  rootcause  drift  |
+                                             |  cost  clusters  sessions |
+                                             +---------------------------+
+                                                  |        |        |
+                                                 CLI   dashboard   CI gate</pre>
+
+    <div style="margin-top:24px;overflow-x:auto">
+      <table class="t">
+        <tr><th>Layer</th><th>Package</th><th>What it owns</th></tr>
+        <tr><td><strong>Core</strong></td><td><code>tracemind/core</code></td><td>Span model, IDs, semantic conventions, redaction</td></tr>
+        <tr><td><strong>SDK</strong></td><td><code>tracemind/sdk</code></td><td>Tracer, context propagation, processors, exporters, tail sampling</td></tr>
+        <tr><td><strong>Store</strong></td><td><code>tracemind/store</code></td><td>SQLite schema, idempotent writes, rollups, retention</td></tr>
+        <tr><td><strong>Analysis</strong></td><td><code>tracemind/analysis</code></td><td>Statistics kernel, root cause, drift, cost, clustering, sessions</td></tr>
+        <tr><td><strong>Query</strong></td><td><code>tracemind/query</code></td><td>TQL parser and compiler to parameterised SQL</td></tr>
+        <tr><td><strong>Alerts</strong></td><td><code>tracemind/alerts</code></td><td>Baseline rules, cooldown state, delivery sinks</td></tr>
+      </table>
+    </div>
+
+    <div class="callout" style="margin-top:26px">
+      The statistics kernel implements Mann-Whitney U, two-proportion z-tests, bootstrap intervals,
+      Benjamini-Hochberg, Cliff's delta, Wilson intervals, PSI and CUSUM from scratch. Not to avoid
+      SciPy for sport, but because this is the numerical core of the product, and
+      <strong>it is worth owning, testing and explaining.</strong>
+      <a href="https://github.com/DARREN-2000/TraceMind/tree/main/docs/adr">All 11 ADRs are in the repo.</a>
+    </div>
+  </div>
+</section>
+
+<section id="testing">
+  <div class="wrap narrow">
+    <h2 class="sec">Testing</h2>
+    <h3 class="big">The suite attacks the central claim</h3>
+    <p class="sub">
+      A root-cause engine is easy to demo and hard to trust. These tests are written to break it.
+    </p>
+    <div class="grid">
+      <div class="card"><h4>Planted cause</h4><p>400 traces where one model carries 45% of failures against a 1% baseline. The engine must rank it first, p&lt;0.001, lift&gt;3, coverage&gt;0.8.</p></div>
+      <div class="card"><h4>No false cause</h4><p>500 traces where failure is independent of every dimension. The engine must report <strong>zero</strong> significant hypotheses.</p></div>
+      <div class="card"><h4>False-positive control</h4><p>200 null comparisons through the statistics kernel, asserting the significant fraction stays under 12%.</p></div>
+      <div class="card"><h4>Circular dimensions</h4><p>Outcome-derived and truncation-biased dimensions must be excluded, and must not consume the multiple-testing budget.</p></div>
+    </div>
+    <div class="callout" style="margin-top:22px">
+      Seven real bugs in this codebase were found by these tests, including an inverted sign in
+      Cliff's delta, a classifier that labelled timeouts as <code>unknown</code>, a cached-token
+      bug that silently dropped cost data on every OpenAI cache hit, and a session analyser that
+      confidently reported a 54% rephrase rate it had no data to support.
+    </div>
+  </div>
+</section>
+
+<section style="border-bottom:none">
+  <div class="wrap narrow" style="text-align:center">
+    <h3 class="big">Run the real engine in your browser</h3>
+    <p class="sub" style="margin:0 auto 30px">
+      No signup, no backend, no mock data. Pyodide, the actual package, and a real trace database.
+    </p>
+    <a class="btn primary" href="playground.html">Open the playground &rarr;</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h5>TraceMind</h5>
+        <p style="margin:0;max-width:280px">The root-cause engine for LLM and agent systems.
+        Apache 2.0. Built with the Python standard library.</p>
+      </div>
+      <div>
+        <h5>Product</h5>
+        <ul>
+          <li><a href="playground.html">Playground</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#quickstart">Quickstart</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Docs</h5>
+        <ul>
+          <li><a href="https://github.com/DARREN-2000/TraceMind#readme">README</a></li>
+          <li><a href="https://github.com/DARREN-2000/TraceMind/tree/main/docs/adr">Design decisions</a></li>
+          <li><a href="https://github.com/DARREN-2000/TraceMind/tree/main/examples">Examples</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul>
+          <li><a href="https://github.com/DARREN-2000/TraceMind">GitHub</a></li>
+          <li><a href="https://github.com/DARREN-2000/TraceMind/issues">Issues</a></li>
+          <li><a href="https://github.com/DARREN-2000/TraceMind/blob/main/CONTRIBUTING.md">Contributing</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.getElementById("qs-tabs").addEventListener("click", function (event) {
+  var button = event.target.closest(".tab");
+  if (!button) return;
+  this.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+  button.classList.add("active");
+  document.querySelectorAll(".qs-pane").forEach(function (pane) {
+    pane.hidden = pane.id !== button.dataset.pane;
+  });
+});
+</script>
+</body>
+</html>

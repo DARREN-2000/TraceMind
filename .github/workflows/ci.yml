@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: tests (py${{ matrix.python }} / ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run the suite (no dependencies by design)
+        run: python -W ignore::ResourceWarning -m unittest discover -s tests -v
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff mypy
+      - run: ruff check tracemind tests
+      - run: mypy tracemind
+        continue-on-error: true
+
+  smoke:
+    name: end-to-end smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate a workload with a planted regression
+        run: python -m tracemind.cli --db ci.db demo --reset
+      - name: The engine must find the planted cause
+        run: |
+          python - <<'PY'
+          import json, subprocess, sys
+          raw = subprocess.check_output(
+              [sys.executable, "-m", "tracemind.cli", "--db", "ci.db", "--json",
+               "rootcause", "--outcome", "error"], text=True)
+          report = json.loads(raw)
+          top = report["hypotheses"][0]
+          print("top hypothesis:", top["dimension"], "=", top["value"], "p=", top["p_value"])
+          assert top["dimension"] == "gen_ai.request.model", top
+          assert top["value"] == "gpt-4o-mini", top
+          assert top["q_significant"], top
+          PY
+      - name: Drift must flag the release regression
+        run: python -m tracemind.cli --db ci.db drift 2026.7.2 2026.7.3
+      - name: Collector must answer a health check
+        run: |
+          python -m tracemind.cli --db ci.db serve --port 4318 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4318/healthz && break || sleep 0.5; done
+          curl -fsS http://127.0.0.1:4318/api/stats > /dev/null
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t tracemind:ci .
+      - run: docker run --rm tracemind:ci --version

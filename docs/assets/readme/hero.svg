@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 280" width="1000" height="280" role="img" aria-label="TraceMind - the root-cause engine for LLM and agent systems">
+  <title>TraceMind - the root-cause engine for LLM and agent systems</title>
+
+  <defs>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4c8dff">
+        <animate attributeName="stop-color" values="#4c8dff;#8b5cf6;#3fb950;#4c8dff" dur="8s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="55%" stop-color="#8b5cf6">
+        <animate attributeName="stop-color" values="#8b5cf6;#3fb950;#4c8dff;#8b5cf6" dur="8s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="#3fb950">
+        <animate attributeName="stop-color" values="#3fb950;#4c8dff;#8b5cf6;#3fb950" dur="8s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+
+    <linearGradient id="fadeRight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4c8dff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#4c8dff" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#4c8dff" stop-opacity="0"/>
+    </linearGradient>
+
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1b2431" stroke-width="1"/>
+    </pattern>
+
+    <clipPath id="typeClip">
+      <rect x="58" y="150" height="30" width="0">
+        <animate attributeName="width" values="0;0;585;585" keyTimes="0;0.12;0.62;1" dur="7s" repeatCount="indefinite"/>
+      </rect>
+    </clipPath>
+
+    <clipPath id="cardClip">
+      <rect x="0" y="0" width="1000" height="280" rx="14"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <rect width="1000" height="280" rx="14" fill="#0d1117"/>
+    <rect width="1000" height="280" fill="url(#grid)" opacity="0.5"/>
+
+    <!-- a trace sweeping across the card, like a span timeline -->
+    <rect x="-300" y="0" width="300" height="280" fill="url(#fadeRight)" opacity="0.25">
+      <animate attributeName="x" values="-300;1000" dur="6s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- span bars, staggered, as a subtle waterfall on the right -->
+    <g opacity="0.9">
+      <rect x="640" y="56" height="9" rx="4" fill="#4c8dff" width="0">
+        <animate attributeName="width" values="0;250;250" keyTimes="0;0.25;1" dur="7s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="660" y="76" height="9" rx="4" fill="#4c8dff" width="0" opacity="0.8">
+        <animate attributeName="width" values="0;0;150;150" keyTimes="0;0.1;0.32;1" dur="7s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="680" y="96" height="9" rx="4" fill="#8b5cf6" width="0" opacity="0.8">
+        <animate attributeName="width" values="0;0;96;96" keyTimes="0;0.18;0.4;1" dur="7s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="680" y="116" height="9" rx="4" fill="#f85149" width="0">
+        <animate attributeName="width" values="0;0;64;64" keyTimes="0;0.26;0.46;1" dur="7s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="1;0.45;1" dur="1.4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="660" y="136" height="9" rx="4" fill="#4c8dff" width="0" opacity="0.6">
+        <animate attributeName="width" values="0;0;120;120" keyTimes="0;0.34;0.55;1" dur="7s" repeatCount="indefinite"/>
+      </rect>
+      <text x="640" y="172" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#8b98a5">agent.answer  --&gt;  tool.parse_json  [error]</text>
+    </g>
+
+    <!-- status chip -->
+    <g>
+      <rect x="58" y="44" width="228" height="26" rx="13" fill="#161b22" stroke="#26303d"/>
+      <circle cx="76" cy="57" r="4" fill="#3fb950">
+        <animate attributeName="opacity" values="1;0.25;1" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="r" values="4;5;4" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <text x="90" y="61" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#8b98a5">309 tests  0 dependencies</text>
+    </g>
+
+    <!-- wordmark -->
+    <text x="56" y="126" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,Roboto,sans-serif" font-size="62" font-weight="700" letter-spacing="-2" fill="url(#titleGrad)">TraceMind</text>
+
+    <!-- typed tagline -->
+    <g clip-path="url(#typeClip)">
+      <text x="58" y="172" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="17" fill="#e6edf3">Your traces show what happened. This tells you why.</text>
+    </g>
+    <rect x="58" y="152" width="9" height="22" fill="#4c8dff">
+      <animate attributeName="x" values="58;58;645;645" keyTimes="0;0.12;0.62;1" dur="7s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0;1;0;1;0;1;0;1" dur="1.1s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- feature chips -->
+    <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#8b98a5">
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.62;0.72;1" dur="7s" repeatCount="indefinite"/>
+        <rect x="58" y="206" width="150" height="28" rx="7" fill="#161b22" stroke="#26303d"/>
+        <text x="74" y="224">statistical root cause</text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.68;0.78;1" dur="7s" repeatCount="indefinite"/>
+        <rect x="218" y="206" width="146" height="28" rx="7" fill="#161b22" stroke="#26303d"/>
+        <text x="234" y="224">deterministic replay</text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.74;0.84;1" dur="7s" repeatCount="indefinite"/>
+        <rect x="374" y="206" width="120" height="28" rx="7" fill="#161b22" stroke="#26303d"/>
+        <text x="390" y="224">CI merge gate</text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.8;0.9;1" dur="7s" repeatCount="indefinite"/>
+        <rect x="504" y="206" width="128" height="28" rx="7" fill="#161b22" stroke="#26303d"/>
+        <text x="520" y="224">tail sampling</text>
+      </g>
+    </g>
+
+    <rect x="0" y="0" width="1000" height="280" rx="14" fill="none" stroke="#26303d" stroke-width="2"/>
+  </g>
+</svg>
